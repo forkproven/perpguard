@@ -1,0 +1,35 @@
+{
+  "name": "perpguard",
+  "version": "0.1.0",
+  "description": "PerpGuard \u2014 non-custodial perps agent with user-set risk fences (Drift devnet demo)",
+  "main": "index.js",
+  "scripts": {
+    "gen-keypair": "tsx src/gen-keypair.ts",
+    "fund-sol": "tsx src/fund-sol.ts",
+    "market-read": "tsx src/market-read.ts",
+    "fund-quote": "tsx src/fund-quote.ts",
+    "trade-proof": "tsx src/trade-proof.ts",
+    "test": "tsx --test src/fences.test.ts src/signal.test.ts",
+    "sim-deposit-check": "tsx src/sim-deposit-check.ts",
+    "fence-demo": "tsx src/fence-demo.ts",
+    "signal-demo": "tsx src/signal-demo.ts",
+    "guard-loop": "tsx src/guard-loop.ts",
+    "build-dashboard": "tsx src/build-dashboard.ts",
+    "typecheck": "tsc --noEmit",
+    "dbg-deposit": "tsx src/dbg-deposit.ts",
+    "trade-proof-v2": "tsx src/trade-proof-v2.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@drift-labs/sdk": "2.156.0",
+    "@solana/web3.js": "^1.98.0",
+    "global-agent": "^4.1.8"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

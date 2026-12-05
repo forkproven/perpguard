@@ -1,0 +1,24 @@
+# Secrets — never commit key material
+.keys/
+keys/
+*.keypair
+*.pem
+*.key
+.env
+.env.*
+!.env.example
+
+# Dependencies & build output
+node_modules/
+dist/
+build/
+
+# Logs & local state
+*.log
+*.muse-github-snapshot-sync.json
+*.muse-github-snapshot-sync.json.tmp-*
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
