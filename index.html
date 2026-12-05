@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PerpGuard — Dashboard (devnet)</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #0b0e14; color: #e6e6e6; margin: 2rem auto; max-width: 960px; padding: 0 1rem; }
+  h1 { font-size: 1.6rem; } h2 { margin-top: 2rem; font-size: 1.15rem; }
+  .tagline { color: #9aa4b2; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.85rem; }
+  td, th { border: 1px solid #2a2f3a; padding: 0.4rem 0.5rem; vertical-align: top; text-align: left; }
+  .ok { color: #4ade80; font-weight: 600; } .no { color: #f87171; font-weight: 600; }
+  .fences { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .fence { background: #151a24; border: 1px solid #2a2f3a; border-radius: 8px; padding: 0.8rem 1rem; min-width: 180px; }
+  .fence b { display: block; font-size: 1.3rem; }
+  a { color: #7dd3fc; }
+</style>
+</head>
+<body>
+<h1>PerpGuard</h1>
+<p class="tagline">A perps agent for Solana retail traders — trades only inside your risk limits, de-risks before liquidation.</p>
+<p><strong>Network: Solana devnet.</strong> No real funds. Agent account <code>PKBBYQPZH5JdXi2LgG1V9bptY1PoimjrD2H9v6B1NzG</code> on Drift devnet.</p>
+
+<h2>Your risk fences</h2>
+<div class="fences">
+  <div class="fence">Max leverage<b>3x</b></div>
+  <div class="fence">Max risk per trade<b>2% of equity</b></div>
+  <div class="fence">Min. distance to liquidation<b>15%</b></div>
+  <div class="fence">Daily loss cap<b>$50</b></div>
+</div>
+
+<h2>Position</h2>
+<p>No open position. The venue's devnet deposit handler is currently rejecting every deposit (error 6087) — including other users', verified on-chain. The full forensic report is in the repository (TRADE-PROOF.md). The guard activates automatically the moment a position exists.</p>
+
+<h2>Guard log — fence demo (recorded session)</h2>
+<p>The fence engine's own recorded session: one compliant order allowed, two refused before any order could be sent, and the guard's escalation ladder across shrinking liquidation distances.</p>
+<table>
+<tr><th>Time (UTC)</th><th>Kind</th><th>Result</th><th>Detail</th></tr>
+<tr><td>2026-12-05T02:16:22.171Z</td><td>Order decision</td><td><span class="ok">ALLOWED</span></td><td>Order passed every fence.</td></tr>
+<tr><td>2026-12-05T02:16:22.174Z</td><td>Order decision</td><td><span class="no">REFUSED</span></td><td>Leverage 10x exceeds the fence of 3x.<br>Worst-case loss $90.00 exceeds the per-trade risk fence of 2% of equity ($20.00).<br>Liquidation distance 9% is inside the minimum safe distance of 15%.<br>This order could take today's loss to $90.00, past the daily loss cap of $50.</td></tr>
+<tr><td>2026-12-05T02:16:22.174Z</td><td>Order decision</td><td><span class="no">REFUSED</span></td><td>Liquidation distance 11% is inside the minimum safe distance of 15%.</td></tr>
+<tr><td>2026-12-05T02:16:22.175Z</td><td>Guard evaluation</td><td>NONE</td><td>Liquidation distance 32% is comfortably above the 15% fence.</td></tr>
+<tr><td>2026-12-05T02:16:22.175Z</td><td>Guard evaluation</td><td>PROTECTIVE-STOP</td><td>Liquidation distance 17% entered the warning band above the 15% fence; placing a protective stop.</td></tr>
+<tr><td>2026-12-05T02:16:22.175Z</td><td>Guard evaluation</td><td>REDUCE</td><td>Liquidation distance 12% breached the 15% fence; reducing the position.</td></tr>
+<tr><td>2026-12-05T02:16:22.175Z</td><td>Guard evaluation</td><td>CLOSE</td><td>Liquidation distance 5% is critical (below half the 15% fence); closing the position in full.</td></tr>
+</table>
+
+<h2>Guard log — signal session 1 (default config): 9 allowed / 0 refused</h2>
+<p>The signal engine trading a fixed 240-tick tape (uptrend → plateau → crash → recovery → downtrend) through the same fences: six tranches build a $200 long, a catastrophe exit closes it in the crash, the one allowed re-entry restores it in the recovery, and a second catastrophe exit closes it in the downtrend.</p>
+<table>
+<tr><th>Time (UTC)</th><th>Kind</th><th>Result</th><th>Detail</th></tr>
+<tr><td>2026-12-05T02:40:49.881Z</td><td>Order decision</td><td><span class="ok">ALLOWED</span></td><td>Entry tranche 1/6: trailing return 9.98% over 24 ticks; building the long position toward $200.00.</td></tr>
+<tr><td>2026-12-05T02:40:49.881Z</td><td>Order decision</td><td><span class="ok">ALLOWED</span></td><td>Entry tranche 2/6: trailing return 10.03% over 24 ticks; building the long position toward $200.00.</td></tr>
+<tr><td>2026-12-05T02:40:49.882Z</td><td>Order decision</td><td><span class="ok">ALLOWED</span></td><td>Entry tranche 3/6: trailing return 10.10% over 24 ticks; building the long position toward $200.00.</td></tr>
+<tr><td>2026-12-05T02:40:49.882Z</td><td>Order decision</td><td><span class="ok">ALLOWED</span></td><td>Entry tranche 4/6: trailing return 10.12% over 24 ticks; building the long position toward $200.00.</td></tr>
+<tr><td>2026-12-05T02:40:49.882Z</td><td>Order decision</td><td><span class="ok">ALLOWED</span></td><td>Entry tranche 5/6: trailing return 10.07% over 24 ticks; building the long position toward $200.00.</td></tr>
+<tr><td>2026-12-05T02:40:49.883Z</td><td>Order decision</td><td><span class="ok">ALLOWED</span></td><td>Entry tranche 6/6: trailing return 10.00% over 24 ticks; building the long position toward $200.00.</td></tr>
+<tr><td>2026-12-05T02:40:49.883Z</td><td>Order decision</td><td><span class="ok">ALLOWED</span></td><td>Catastrophe exit: trailing return -13.18% over 24 ticks is under the -4% threshold for the long position.</td></tr>
+<tr><td>2026-12-05T02:40:49.883Z</td><td>Order decision</td><td><span class="ok">ALLOWED</span></td><td>Re-entry (the one allowed): trailing return recovered to 14.00%, above the -1% re-entry threshold; restoring the long position.</td></tr>
+<tr><td>2026-12-05T02:40:49.883Z</td><td>Order decision</td><td><span class="ok">ALLOWED</span></td><td>Catastrophe exit: trailing return -9.50% over 24 ticks is under the -4% threshold for the long position.</td></tr>
+</table>
+
+<h2>Guard log — signal session 2 (aggressive 10x config, same tape): 0 allowed / 6 refused</h2>
+<p>The same tape and the same fences, with the engine reconfigured to 10x leverage and a 90%-of-equity target: every tranche is refused, and the shortfall sizing escalates each refused tranche ($150 → $900) into the risk and daily-cap fences as well.</p>
+<table>
+<tr><th>Time (UTC)</th><th>Kind</th><th>Result</th><th>Detail</th></tr>
+<tr><td>2026-12-05T02:40:49.884Z</td><td>Order decision</td><td><span class="no">REFUSED</span></td><td>Leverage 10x exceeds the fence of 3x.<br>Liquidation distance 6% is inside the minimum safe distance of 15%.<br><em>Entry tranche 1/6: trailing return 9.98% over 24 ticks; building the long position toward $900.00.</em></td></tr>
+<tr><td>2026-12-05T02:40:49.884Z</td><td>Order decision</td><td><span class="no">REFUSED</span></td><td>Leverage 10x exceeds the fence of 3x.<br>Liquidation distance 6% is inside the minimum safe distance of 15%.<br><em>Entry tranche 2/6: trailing return 10.03% over 24 ticks; building the long position toward $900.00.</em></td></tr>
+<tr><td>2026-12-05T02:40:49.884Z</td><td>Order decision</td><td><span class="no">REFUSED</span></td><td>Leverage 10x exceeds the fence of 3x.<br>Liquidation distance 6% is inside the minimum safe distance of 15%.<br><em>Entry tranche 3/6: trailing return 10.10% over 24 ticks; building the long position toward $900.00.</em></td></tr>
+<tr><td>2026-12-05T02:40:49.884Z</td><td>Order decision</td><td><span class="no">REFUSED</span></td><td>Leverage 10x exceeds the fence of 3x.<br>Worst-case loss $24.00 exceeds the per-trade risk fence of 2% of equity ($20.00).<br>Liquidation distance 6% is inside the minimum safe distance of 15%.<br><em>Entry tranche 4/6: trailing return 10.12% over 24 ticks; building the long position toward $900.00.</em></td></tr>
+<tr><td>2026-12-05T02:40:49.884Z</td><td>Order decision</td><td><span class="no">REFUSED</span></td><td>Leverage 10x exceeds the fence of 3x.<br>Worst-case loss $36.00 exceeds the per-trade risk fence of 2% of equity ($20.00).<br>Liquidation distance 6% is inside the minimum safe distance of 15%.<br><em>Entry tranche 5/6: trailing return 10.07% over 24 ticks; building the long position toward $900.00.</em></td></tr>
+<tr><td>2026-12-05T02:40:49.884Z</td><td>Order decision</td><td><span class="no">REFUSED</span></td><td>Leverage 10x exceeds the fence of 3x.<br>Worst-case loss $72.00 exceeds the per-trade risk fence of 2% of equity ($20.00).<br>Liquidation distance 6% is inside the minimum safe distance of 15%.<br>This order could take today's loss to $72.00, past the daily loss cap of $50.<br><em>Entry tranche 6/6: trailing return 10.00% over 24 ticks; building the long position toward $900.00.</em></td></tr>
+</table>
+<p><strong>The contrast:</strong> same tape, same fences — the disciplined engine passes 9/9; the aggressive engine is refused 6/6. The fences, not the engine's intentions, decide what reaches the venue.</p>
+
+<h2>On-chain evidence (devnet)</h2>
+<ul>
+<li>Agent account initialized on Drift devnet — <a href="https://explorer.solana.com/tx/2N3Wvc163MrfVTZtdVpaseod3ti2QRGAKwkfz7yZMkV586ULs3JrHDkwL78GNAzYqBU2sh5LZzc94W87JbojKXRk?cluster=devnet">explorer</a></li>
+<li>Venue faucet minted 1,000 test USDC to the agent — <a href="https://explorer.solana.com/tx/5YWDuvRsjqRy8dUZWVMaEfK36gK1r9gZk2T7smazeTjAuUkQdSzjeAwjWQ6Tjx9zgmoBPxr1oWkHjb56Je42SRcf?cluster=devnet">explorer</a></li>
+<li>Deposit attempt — rejected by the venue program (error 6087, see TRADE-PROOF.md) — <a href="https://explorer.solana.com/tx/3CHdnmAY5NYatS48q6mgXmno3XfU1uvBAefqmzmZCruTkCF6rAMD5k34DnjjmvdbxvrJCjb3FJfdpEyc4jc8Y5i7?cluster=devnet">explorer</a></li>
+</ul>
+<p>Generated 2026-12-05T02:56:19.334Z from the project's guard logs (fence demo + both signal sessions).</p>
+</body>
+</html>
